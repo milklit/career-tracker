@@ -1,0 +1,17 @@
+{
+  "name": "12周职业规划进度看板",
+  "short_name": "12周看板",
+  "description": "成电研一 12 周 C++/Linux/网络/算法极简进度监控与云同步",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="12周看板" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>12 周进度看板 · C++/Linux 职业规划</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --heat-0: #e9eef5;
+      --heat-1: #93c5fd;
+      --heat-2: #3b82f6;
+      --heat-3: #1d4ed8;
+      --heat-fallback: #f59e0b;
+      --heat-rest: #cbd5e1;
+      --nav-h: 64px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #182234;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --primary: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --primary-border: rgba(96, 165, 250, 0.35);
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(52, 211, 153, 0.35);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(251, 191, 36, 0.35);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(139, 92, 246, 0.14);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.25);
+      --heat-0: #1e293b;
+      --heat-1: #1e3a8a;
+      --heat-2: #2563eb;
+      --heat-3: #60a5fa;
+      --heat-fallback: #d97706;
+      --heat-rest: #475569;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { min-width: 0; }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-soft);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .badge-success { background: var(--success-soft); color: var(--success); border-color: var(--success-border); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-neutral { background: var(--surface-2); color: var(--text-muted); border-color: var(--border); }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+    button:hover { border-color: var(--border-strong); background: var(--surface-2); }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { filter: brightness(1.06); background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-success:hover { filter: brightness(1.06); background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
+
+    /* Sync Pill */
+    .sync-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .sync-pill.ok { background: var(--success-soft); border-color: var(--success-border); color: var(--success); }
+    .sync-pill.syncing { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+    .sync-pill.error { background: var(--danger-soft); border-color: transparent; color: var(--danger); }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+    .kpi-unit { font-size: 12.5px; font-weight: 500; color: var(--text-soft); }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .progress-track {
+      height: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .progress-fill.success { background: var(--success); }
+    .progress-fill.warn { background: var(--warn); }
+
+    /* Main Layout (Desktop) */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .left-col, .right-col { display: flex; flex-direction: column; gap: 16px; }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Form */
+    .form-group { margin-bottom: 10px; }
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="password"], input[type="number"], input[type="date"], textarea, select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+    textarea { resize: vertical; min-height: 62px; }
+
+    .mode-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .mode-pill {
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .mode-pill.active-normal { background: var(--success-soft); border-color: var(--success-border); color: var(--success); }
+    .mode-pill.active-fallback { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); }
+    .mode-pill.active-rest { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+
+    .quick-row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .chip {
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Heatmap */
+    .heatmap-wrap { overflow-x: auto; padding-bottom: 4px; }
+    .heatmap-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; min-width: 272px; }
+    .heat-col { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+    .heat-col-label { font-size: 10px; color: var(--text-soft); }
+    .heat-cell {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--heat-0);
+      cursor: pointer;
+    }
+    .heat-cell.today { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .heat-cell.lvl-1 { background: var(--heat-1); }
+    .heat-cell.lvl-2 { background: var(--heat-2); }
+    .heat-cell.lvl-3 { background: var(--heat-3); }
+    .heat-cell.lvl-fallback { background: var(--heat-fallback); }
+    .heat-cell.lvl-rest { background: var(--heat-rest); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      font-size: 11px;
+      color: var(--text-soft);
+      margin-top: 9px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    .recent-logs {
+      margin-top: 11px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .log-meta { font-weight: 600; color: var(--text); }
+    .log-note { color: var(--text-soft); margin-top: 2px; word-break: break-word; }
+
+    /* Phases */
+    .phase-list { display: flex; flex-direction: column; gap: 9px; }
+    .phase-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .phase-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; }
+    .phase-sub { font-size: 11.5px; color: var(--text-soft); margin-top: 2px; }
+
+    /* Week Tabs & Tasks */
+    .week-tabs {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .week-tab {
+      padding: 7px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      position: relative;
+    }
+    .week-tab.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 700; }
+    .week-tab.done { border-color: var(--success-border); }
+    .week-tab-num { font-size: 12.5px; font-weight: 700; }
+    .week-tab-pct { font-size: 10.5px; color: var(--text-soft); }
+    .week-tab.active .week-tab-pct { color: var(--primary); }
+    .week-tab-tag {
+      position: absolute;
+      top: -6px;
+      right: 3px;
+      font-size: 9px;
+      padding: 1px 4px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .week-banner {
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .week-banner h2 { margin: 0; font-size: 15.5px; font-weight: 700; }
+    .week-banner p { margin: 2px 0 0; font-size: 12px; color: var(--text-soft); }
+
+    .task-list { display: flex; flex-direction: column; gap: 7px; }
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .task-item.checked { background: var(--surface-2); opacity: 0.72; }
+    .task-item.checked .task-text { text-decoration: line-through; color: var(--text-soft); }
+    .task-item.acceptance { border-left: 3.5px solid var(--warn); background: var(--warn-soft); }
+    .task-item.acceptance.checked { border-left-color: var(--success); background: var(--success-soft); opacity: 0.9; }
+    .task-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .task-body { flex: 1; min-width: 0; }
+    .task-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .task-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .tag-proj { background: var(--purple-soft); color: var(--purple); border-color: transparent; }
+    .tag-accept { background: var(--warn); color: #fff; border-color: transparent; }
+    .tag-algo { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+    .tag-career { background: var(--success-soft); color: var(--success); border-color: transparent; }
+    .task-text { font-size: 13.5px; color: var(--text); }
+
+    /* Review */
+    .review-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-strong);
+    }
+    .stars { display: inline-flex; gap: 4px; }
+    .star-btn { padding: 3px 8px; font-size: 12px; border-radius: 6px; }
+    .star-btn.active { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); font-weight: 700; }
+
+    /* Modal (Desktop Sync/Settings Drawer) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    .sync-box {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .sync-box a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .sync-box a:hover { text-decoration: underline; }
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+    /* Mobile Only Quick Focus + Bottom Tab Bar */
+    .mobile-only { display: none; }
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 900;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 5px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 8px;
+    }
+    .nav-btn span.ico { font-size: 18px; line-height: 1.1; }
+    .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 16px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1200;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* Responsive: Mobile App Mode */
+    @media (max-width: 820px) {
+      .desktop-only { display: none !important; }
+      .mobile-only { display: block; }
+      .bottom-nav { display: grid; }
+      .container { padding: 12px 12px calc(var(--nav-h) + 22px + env(safe-area-inset-bottom)); }
+      .topbar { margin-bottom: 10px; }
+      .brand h1 { font-size: 18px; }
+      .brand p { display: none; }
+
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .kpi-grid .card { padding: 10px 10px; }
+      .kpi-grid .kpi-hide-mobile { display: none; }
+      .kpi-value { font-size: 20px; }
+      .kpi-label { font-size: 11px; }
+      .kpi-sub { font-size: 10.5px; margin-top: 5px; }
+
+      .workspace-grid { display: block; }
+      .left-col, .right-col { display: contents; }
+      .tab-section { display: none; }
+      .tab-section.active { display: flex; flex-direction: column; gap: 12px; }
+
+      .week-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+      .toast { bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <div class="topbar">
+      <div class="brand">
+        <h1>
+          12 周进度看板
+          <span class="badge badge-primary" id="paceBadge">W1</span>
+        </h1>
+        <p>C++ / Linux / 网络 / 算法 · 每日 30 秒微打卡 · GitHub 私有 Gist 跨端同步</p>
+      </div>
+      <div class="actions">
+        <button class="sync-pill" id="btnSyncPill" title="点击打开云同步设置或立即同步">☁️ 未开启云同步</button>
+        <button class="desktop-only btn-sm" id="btnCopyTop">📋 复制周报</button>
+        <button class="desktop-only btn-sm" id="btnThemeTop">🌓</button>
+      </div>
+    </div>
+
+    <!-- Compact KPI Bar -->
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">
+          <span>总进度</span>
+          <span class="desktop-only badge badge-neutral" id="kpiTaskRatio">0/0</span>
+        </div>
+        <div class="kpi-value"><span id="kpiOverallPct">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="kpiOverallBar" style="width:0%"></div></div>
+        <div class="kpi-sub">
+          <span id="kpiAcceptSummary">验收 0/12</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label">
+          <span>算法刷题</span>
+          <button class="btn-sm" id="btnQuickAlgo" style="padding:2px 7px;font-size:11px;">+1题</button>
+        </div>
+        <div class="kpi-value">
+          <span id="kpiAlgoTotal">0</span>
+          <span class="kpi-unit">/ 80</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill success" id="kpiAlgoBar" style="width:0%"></div></div>
+        <div class="kpi-sub">
+          <span id="kpiAlgoWeek">本周 0 题</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label">
+          <span>不断档</span>
+          <span class="desktop-only badge badge-warn">保底计入</span>
+        </div>
+        <div class="kpi-value">
+          <span id="kpiStreak">0</span>
+          <span class="kpi-unit">天</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill warn" id="kpiStreakBar" style="width:0%"></div></div>
+        <div class="kpi-sub">
+          <span id="kpiTodayStatus">今日未打卡</span>
+        </div>
+      </div>
+
+      <div class="card kpi-hide-mobile">
+        <div class="kpi-label">
+          <span>本周投入</span>
+          <span class="badge badge-neutral" id="kpiWeekTag">第 1 周</span>
+        </div>
+        <div class="kpi-value">
+          <span id="kpiWeekHours">0.0</span>
+          <span class="kpi-unit">/ 12h</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="kpiWeekHoursBar" style="width:0%"></div></div>
+        <div class="kpi-sub">
+          <span id="kpiTotalHours">总计 0.0h</span>
+          <span id="kpiFallbackCount">保底 0天</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workspace Grid (Desktop: 2 columns; Mobile: Switched by Bottom Tabs) -->
+    <div class="workspace-grid">
+      <div class="left-col">
+        <!-- TAB 1: Today Check-in (+ Mobile Current Week Todo) -->
+        <section class="tab-section active" data-tab="today">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">⚡ 今日 30 秒微打卡</h3>
+              <span class="badge badge-neutral" id="checkinWeekHint">W1</span>
+            </div>
+
+            <div class="form-group">
+              <div class="form-label">
+                <span>日期</span>
+                <button class="btn-sm btn-ghost" id="btnToday" style="padding:1px 6px;">今天</button>
+              </div>
+              <input type="date" id="logDate" />
+            </div>
+
+            <div class="form-group">
+              <div class="form-label"><span>今日模式（科研忙切保底，不断档）</span></div>
+              <div class="mode-pills">
+                <div class="mode-pill" data-mode="normal" id="pillNormal">🟢 正常</div>
+                <div class="mode-pill" data-mode="fallback" id="pillFallback">🟡 保底</div>
+                <div class="mode-pill" data-mode="rest" id="pillRest">⚪ 休息</div>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="form-group">
+                <div class="form-label"><span>学时（分钟）</span></div>
+                <input type="number" id="logMinutes" min="0" max="720" step="10" value="90" />
+                <div class="quick-row">
+                  <span class="chip" data-min="25">25m</span>
+                  <span class="chip" data-min="60">60m</span>
+                  <span class="chip" data-min="90">90m</span>
+                  <span class="chip" data-min="150">150m</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <div class="form-label"><span>今日刷题</span></div>
+                <input type="number" id="logAlgo" min="0" max="30" step="1" value="1" />
+                <div class="quick-row">
+                  <span class="chip" data-algo="0">0题</span>
+                  <span class="chip" data-algo="1">1题</span>
+                  <span class="chip" data-algo="2">2题</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="form-label"><span>一句话进展 / 踩坑</span></div>
+              <input type="text" id="logNote" placeholder="例：配好 WSL2 + CMake，刷了 2 道双指针" />
+            </div>
+
+            <button class="btn-success" id="btnSaveLog" style="width:100%;padding:10px;">
+              ✓ 保存打卡并同步
+            </button>
+          </div>
+
+          <!-- Mobile-only Focus Card: Current Week Remaining Tasks -->
+          <div class="card mobile-only">
+            <div class="card-header">
+              <h3 class="card-title" id="mobileFocusTitle">📌 本周剩余待办</h3>
+              <button class="btn-sm btn-ghost" id="btnJumpAllPlan">全部 12 周 →</button>
+            </div>
+            <div class="task-list" id="mobileFocusList"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Heatmap + Milestones -->
+        <section class="tab-section" data-tab="stats">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">🟩 12 周（84 天）热力图</h3>
+              <span style="font-size:11.5px;color:var(--text-soft)">点方块可补录</span>
+            </div>
+            <div class="heatmap-wrap">
+              <div class="heatmap-grid" id="heatmapGrid"></div>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-dot" style="background:var(--heat-0)"></span>未打</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--heat-fallback)"></span>保底</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--heat-1)"></span>&lt;60m</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--heat-2)"></span>60-119m</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--heat-3)"></span>≥120m</span>
+            </div>
+            <div class="recent-logs" id="recentLogs"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">🏁 三大阶段与实战项目</h3>
+            </div>
+            <div class="phase-list" id="phaseList"></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="right-col">
+        <!-- TAB 2: Full 12-Week Plan + Review -->
+        <section class="tab-section" data-tab="plan">
+          <div class="card">
+            <div class="card-header" style="margin-bottom:10px;">
+              <h3 class="card-title">📋 12 周任务与硬验收</h3>
+              <button class="btn-sm" id="btnGoCurrentWeek">回到当前周</button>
+            </div>
+
+            <div class="week-tabs" id="weekTabs"></div>
+
+            <div class="week-banner">
+              <div>
+                <h2 id="weekTitle">第 1 周</h2>
+                <p id="weekMeta">阶段一</p>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="badge badge-primary" id="weekProgressBadge">0/0</span>
+                <span class="badge badge-warn" id="weekAcceptBadge">验收待完成</span>
+              </div>
+            </div>
+
+            <div class="task-list" id="taskList"></div>
+
+            <div class="review-box">
+              <div class="card-header">
+                <h3 class="card-title">📝 第 <span id="reviewWeekNum">1</span> 周复盘</h3>
+                <div class="stars" id="reviewStars">
+                  <button class="star-btn" data-score="1">1★</button>
+                  <button class="star-btn" data-score="2">2★</button>
+                  <button class="star-btn" data-score="3">3★</button>
+                  <button class="star-btn" data-score="4">4★</button>
+                  <button class="star-btn" data-score="5">5★</button>
+                </div>
+              </div>
+
+              <div class="two-col">
+                <div class="form-group">
+                  <div class="form-label"><span>本周亮点 / 收获</span></div>
+                  <textarea id="revWins" placeholder="完成了什么最值得肯定的事？"></textarea>
+                </div>
+                <div class="form-group">
+                  <div class="form-label"><span>最大卡点 / 踩坑</span></div>
+                  <textarea id="revBlockers" placeholder="哪里卡住了？踩了什么坑？"></textarea>
+                </div>
+              </div>
+
+              <div class="two-col">
+                <div class="form-group">
+                  <div class="form-label"><span>下周节奏预判</span></div>
+                  <select id="revNextMode">
+                    <option value="normal">正常推进（12–15 小时/周）</option>
+                    <option value="fallback">科研/考试高峰 → 保底顺延</option>
+                    <option value="sprint">时间充裕 → 冲刺实战项目</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <div class="form-label"><span>下周头号目标（1 件）</span></div>
+                  <input type="text" id="revNextFocus" placeholder="例：手写完 MyString 并讲清虚析构" />
+                </div>
+              </div>
+
+              <button class="btn-primary btn-sm" id="btnCopyThisWeek">📋 复制本周 Markdown 复盘</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4 (Mobile inline panel for Sync & Settings; Desktop uses Modal) -->
+        <section class="tab-section mobile-only" data-tab="sync" id="mobileSyncHost"></section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sync & Settings Modal (Desktop opens here; Mobile mounts content inline in Tab 4) -->
+  <div class="modal-backdrop" id="syncModal">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title">☁️ 云同步与设置</h3>
+        <button class="btn-sm btn-ghost" id="btnCloseModal">✕ 关闭</button>
+      </div>
+      <div id="syncModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Reusable Sync & Settings Content Template -->
+  <template id="settingsTemplate">
+    <div class="card" style="box-shadow:none;border:none;padding:0;background:transparent;">
+      <div class="sync-box">
+        <strong>GitHub 私有 Gist 自动同步（C1 方案）</strong><br />
+        1. 点击 <a href="https://github.com/settings/tokens/new?scopes=gist&description=Career12WeekSync" target="_blank" rel="noopener">一键生成 GitHub Token</a>（仅勾选 <code>gist</code> 权限，建议过期时间选 No expiration 或 1 year）。<br />
+        2. 把 Token 粘到下方点「连接并自动同步」即可。<strong>Gist ID 留空</strong>会自动在你的账号下查找或新建私密存档——换手机时也只需粘同一个 Token！<br />
+        <span style="font-size:11.5px;color:var(--text-soft)">安全说明：Token 仅保存在当前设备浏览器本地，绝不会写入仓库或上传给任何第三方。</span>
+      </div>
+
+      <div class="form-group">
+        <div class="form-label">
+          <span>GitHub Token（仅需 gist 权限）</span>
+          <span id="syncDetailStatus" style="font-weight:500;color:var(--text-soft)">未配置</span>
+        </div>
+        <input type="password" id="syncTokenInput" placeholder="粘贴 ghp_... 或 github_pat_..." autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <div class="form-label">
+          <span>私有 Gist ID（首次可留空，自动查找/创建）</span>
+        </div>
+        <input type="text" id="syncGistIdInput" placeholder="留空自动识别 career-12week-progress.json" autocomplete="off" />
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="btn-primary" id="btnConnectSync" style="flex:1;">☁️ 连接并同步</button>
+        <button id="btnPullCloud" title="从云端拉取最新数据">⬇️ 拉取云端</button>
+        <button id="btnPushCloud" title="用本机数据覆盖云端">⬆️ 推送云端</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-soft);">
+        <span id="syncLastTime">尚未云端同步</span>
+        <button class="btn-sm btn-ghost" id="btnDisconnectSync" style="color:var(--danger);">断开云同步</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="form-group">
+        <div class="form-label"><span>计划起始日期（用于计算当前周次与热力图）</span></div>
+        <input type="date" id="startDateInput" />
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button id="btnCopyReportSettings" style="flex:1;">📋 复制本周复盘</button>
+        <button id="btnThemeSettings">🌓 切换主题</button>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <button id="btnExport" style="flex:1;">💾 导出 JSON 备份</button>
+        <button id="btnImport" style="flex:1;">📂 导入 JSON</button>
+        <input type="file" id="fileInput" accept=".json" style="display:none" />
+      </div>
+
+      <div class="divider"></div>
+      <button class="btn-danger btn-sm" id="btnReset" style="width:100%;">清空本地进度数据</button>
+    </div>
+  </template>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-btn active" data-tab="today"><span class="ico">⚡</span>今日</button>
+    <button class="nav-btn" data-tab="plan"><span class="ico">📋</span>12周</button>
+    <button class="nav-btn" data-tab="stats"><span class="ico">🟩</span>统计</button>
+    <button class="nav-btn" data-tab="sync"><span class="ico">☁️</span>同步</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'career_12week_tracker_v1';
+    const SYNC_CFG_KEY = 'career_12week_gist_cfg_v1';
+    const GIST_FILENAME = 'career-12week-progress.json';
+    const GIST_DESC = 'Career 12-Week Progress Tracker (Private Sync)';
+
+    const PHASES = [
+      { id: 1, name: '第一阶段（W1–W4）', desc: 'Linux 工具链通关 + Modern C++ 转型', project: '实战 1：MiniKV（Valgrind 0 泄漏）', weeks: [1, 2, 3, 4] },
+      { id: 2, name: '第二阶段（W5–W8）', desc: 'Linux 系统编程 + 多线程并发 + OS', project: '实战 2：线程池 + 异步日志器', weeks: [5, 6, 7, 8] },
+      { id: 3, name: '第三阶段（W9–W12）', desc: '计网核心 + epoll 网络编程 + 压测', project: '实战 3：并发任务分发 TCP 服务器 + 机考模拟', weeks: [9, 10, 11, 12] }
+    ];
+
+    const PLAN = [
+      {
+        week: 1, phase: 1, algoTarget: 6,
+        title: '开发环境 + 工具链 + C++ 基础语法回顾',
+        tasks: [
+          { id: 'w1_t1', tag: '工具链', text: '装好 Linux 开发环境（WSL2 + Ubuntu + VS Code Remote-WSL）' },
+          { id: 'w1_t2', tag: '工具链', text: '掌握 20 个高频 Linux 命令（ls/cd/grep/find/ps/top/chmod/tar/ssh/tail 等）' },
+          { id: 'w1_t3', tag: '工具链', text: '学会 Git 基础工作流（init/add/commit/branch/push），在 GitHub/Gitee 建学习仓库' },
+          { id: 'w1_t4', tag: '工具链', text: '跑通 g++ 编译链接流程、写第一个多文件 CMakeLists.txt、用 GDB 打断点看变量' },
+          { id: 'w1_t5', tag: 'C++核心', text: '梳理 C++ 基础：指针与引用区别、const、值传递/指针传递/引用传递' },
+          { id: 'w1_t6', tag: '算法', text: '完成 6 道数组 & 双指针题（二分、移除元素、有序数组平方、滑动窗口基础）' },
+          { id: 'w1_t7', tag: '职场支线', text: '找 1–2 位师兄师姐摸底，填完《课题组情报摸底清单》' },
+          { id: 'w1_acc', tag: '硬验收', acceptance: true, text: '不查教程在 Linux 下用 CMake 编译运行多文件程序，并用 GDB 单步调试一次' }
+        ]
+      },
+      {
+        week: 2, phase: 1, algoTarget: 6,
+        title: '面向对象 + 内存模型 + RAII 思想',
+        tasks: [
+          { id: 'w2_t1', tag: 'C++核心', text: '类与对象、构造/析构、拷贝构造与拷贝赋值（深拷贝 vs 浅拷贝）' },
+          { id: 'w2_t2', tag: 'C++核心', text: '继承、多态、虚函数与虚函数表（vtable）底层机制、纯虚函数' },
+          { id: 'w2_t3', tag: 'C++核心', text: 'C++ 内存分区（栈/堆/静态/常量/代码区）、new/delete 与内存泄漏成因' },
+          { id: 'w2_t4', tag: 'C++核心', text: '理解 RAII 思想——为何现代 C++ 尽量不裸写 new/delete' },
+          { id: 'w2_t5', tag: '算法', text: '完成 6 道链表题（反转链表、合并有序链表、环形链表、删除倒数第 N 个节点）' },
+          { id: 'w2_acc', tag: '硬验收', acceptance: true, text: '手写简易 MyString 类，并口头讲清为何基类析构函数通常声明为 virtual' }
+        ]
+      },
+      {
+        week: 3, phase: 1, algoTarget: 6,
+        title: 'STL 核心容器 + Modern C++ (11/14/17) 高频特性',
+        tasks: [
+          { id: 'w3_t1', tag: 'C++核心', text: 'STL 容器及底层：vector（扩容/迭代器失效）、string、deque、list、map/set、unordered_map/set' },
+          { id: 'w3_t2', tag: 'C++核心', text: '智能指针：std::unique_ptr、std::shared_ptr（引用计数与循环引用）、std::weak_ptr' },
+          { id: 'w3_t3', tag: 'C++核心', text: '现代语法：auto、范围 for、Lambda、右值引用（&&）与移动语义（std::move）' },
+          { id: 'w3_t4', tag: '算法', text: '完成 6 道哈希表 & 字符串题（两数之和、字母异位词分组、最长无重复子串等）' },
+          { id: 'w3_acc', tag: '硬验收', acceptance: true, text: '对比讲清 vector/list 与 map/unordered_map，并用 unique_ptr 重写动态内存练习' }
+        ]
+      },
+      {
+        week: 4, phase: 1, algoTarget: 6,
+        title: '阶段实战 1（MiniKV）+ 30 天体感体检',
+        tasks: [
+          { id: 'w4_t1', tag: '实战项目', text: '手写 MiniKV 持久化存储器：SET/GET/DEL/SAVE/LOAD、耗时统计与重启恢复' },
+          { id: 'w4_t2', tag: '实战项目', text: '工程规范：CMake 多文件分模块 + 智能指针/STL + README.md 并推到 Git' },
+          { id: 'w4_t3', tag: '算法', text: '完成 6 道栈与队列题（累计约 24 题：有效括号、用栈实现队列、单调栈、滑窗最大值）' },
+          { id: 'w4_t4', tag: '职场支线', text: '填写《30 天试水评估卡》确认路线体感，并核对 CET-6 英语状态' },
+          { id: 'w4_acc', tag: '硬验收', acceptance: true, text: '运行 valgrind --leak-check=full ./minikv，验证 MiniKV 达到 0 内存泄漏' }
+        ]
+      },
+      {
+        week: 5, phase: 2, algoTarget: 7,
+        title: 'Linux 进程管理 + 虚拟内存 + IPC',
+        tasks: [
+          { id: 'w5_t1', tag: 'OS/系统', text: '进程 vs 线程本质区别、进程状态切换、Linux 进程调度基础概念' },
+          { id: 'w5_t2', tag: 'OS/系统', text: '虚拟内存、分页机制、缺页中断、用户态与内核态切换' },
+          { id: 'w5_t3', tag: 'OS/系统', text: '编程实操：fork()/exec()/waitpid()、孤儿进程与僵尸进程回收' },
+          { id: 'w5_t4', tag: 'OS/系统', text: '进程间通信（IPC）：匿名管道、FIFO、共享内存（shm_open/mmap，车载高频）' },
+          { id: 'w5_t5', tag: '算法', text: '完成 6–7 道二叉树基础题（前中后序递归/迭代、层序遍历、最大深度、翻转）' },
+          { id: 'w5_acc', tag: '硬验收', acceptance: true, text: '写通父子进程共享内存传递结构体程序，并画图讲清虚拟地址到物理内存映射' }
+        ]
+      },
+      {
+        week: 6, phase: 2, algoTarget: 7,
+        title: 'C++11 并发编程与同步机制',
+        tasks: [
+          { id: 'w6_t1', tag: 'OS/并发', text: 'std::thread 线程创建、join/detach 生命周期管理' },
+          { id: 'w6_t2', tag: 'OS/并发', text: '互斥锁（mutex）、RAII 锁（lock_guard/unique_lock）、读写锁（shared_mutex）' },
+          { id: 'w6_t3', tag: 'OS/并发', text: '条件变量（std::condition_variable）与虚假唤醒、信号量概念' },
+          { id: 'w6_t4', tag: 'OS/并发', text: '死锁的 4 个必要条件与预防方案；std::atomic 与内存序初步概念' },
+          { id: 'w6_t5', tag: '算法', text: '完成 6–7 道二叉树进阶 & BST 题（对称、路径总和、最近公共祖先、验证 BST）' },
+          { id: 'w6_acc', tag: '硬验收', acceptance: true, text: '手写线程安全阻塞队列，3 生产 + 3 消费压测 10 万条数据不丢不重不死锁' }
+        ]
+      },
+      {
+        week: 7, phase: 2, algoTarget: 6,
+        title: 'Linux 文件 I/O + 调试与性能排查工具',
+        tasks: [
+          { id: 'w7_t1', tag: 'OS/系统', text: '系统调用 I/O vs 缓冲 I/O、文件描述符（fd）底层表、零拷贝（sendfile/mmap）' },
+          { id: 'w7_t2', tag: '工具链', text: 'GDB 多线程调试（info threads / thread apply all bt）与 coredump 定位' },
+          { id: 'w7_t3', tag: '工具链', text: 'Valgrind + 编译开启 -fsanitize=address,thread（ASan/TSan）查内存与竞争' },
+          { id: 'w7_t4', tag: '工具链', text: '使用 top / htop / strace 观察系统调用与 CPU/内存占用' },
+          { id: 'w7_t5', tag: '算法', text: '完成 6 道回溯基础题（组合、全排列、子集、电话号码字母组合）' },
+          { id: 'w7_acc', tag: '硬验收', acceptance: true, text: '故意制造段错误（coredump）与数据竞争，用 GDB 与 TSan 精确定位代码行' }
+        ]
+      },
+      {
+        week: 8, phase: 2, algoTarget: 6,
+        title: '阶段实战 2（线程池 + 异步日志器）+ 复盘',
+        tasks: [
+          { id: 'w8_t1', tag: '实战项目', text: '实现支持 std::future 返回值的 Modern C++ 线程池' },
+          { id: 'w8_t2', tag: '实战项目', text: '基于阻塞队列实现异步日志器（业务线程不阻塞磁盘 I/O，后台批量刷盘）' },
+          { id: 'w8_t3', tag: '算法', text: '完成 6 道贪心题（累计约 50 题：买卖股票、跳跃游戏、合并区间、分配饼干）' },
+          { id: 'w8_t4', tag: '职场支线', text: '整理《C++ & OS 面试自问自答笔记》、记录 3 个最难调 Bug，核对导师论文进度' },
+          { id: 'w8_acc', tag: '硬验收', acceptance: true, text: 'ASan + Valgrind 零报错，并产出同步 vs 异步日志吞吐量对比数据' }
+        ]
+      },
+      {
+        week: 9, phase: 3, algoTarget: 7,
+        title: '计算机网络核心原理 + 抓包实操',
+        tasks: [
+          { id: 'w9_t1', tag: '网络', text: 'OSI/TCP-IP 五层模型、IP 路由基础、ARP、DNS 解析全过程' },
+          { id: 'w9_t2', tag: '网络', text: 'TCP 核心：三次握手/四次挥手（TIME_WAIT/CLOSE_WAIT）、滑动窗口、拥塞控制' },
+          { id: 'w9_t3', tag: '网络', text: 'TCP vs UDP（结合车联网 V2X 与车云场景）、HTTP/1.1 与 HTTPS（TLS 握手）' },
+          { id: 'w9_t4', tag: '网络', text: '实操：用 tcpdump 或 Wireshark 抓一次本地 TCP 三次握手与四次挥手包' },
+          { id: 'w9_t5', tag: '算法', text: '完成 6–7 道二分进阶 & 滑动窗口题（旋转排序数组、最小覆盖子串、异位词）' },
+          { id: 'w9_acc', tag: '硬验收', acceptance: true, text: '白纸独立画出 TCP 握手/挥手状态图，并清晰口述为何需要 TIME_WAIT' }
+        ]
+      },
+      {
+        week: 10, phase: 3, algoTarget: 7,
+        title: 'Linux Socket 编程 + TCP 粘包/拆包协议',
+        tasks: [
+          { id: 'w10_t1', tag: '网络', text: 'Socket API 全流程（socket/bind/listen/accept/connect/send/recv）与网络字节序' },
+          { id: 'w10_t2', tag: '网络', text: '亲手复现一次 TCP 粘包现象，理解面向字节流无消息边界特性' },
+          { id: 'w10_t3', tag: '网络', text: '设计二进制帧协议（4B 长度头 + 2B 类型 + 负载）及拆包状态机' },
+          { id: 'w10_t4', tag: '算法', text: '完成 6–7 道动态规划入门题（爬楼梯、打家劫舍、零钱兑换、LIS、背包基础）' },
+          { id: 'w10_acc', tag: '硬验收', acceptance: true, text: 'Client 连续狂发 10,000 条变长消息，Server 100% 准确拆包还原无错乱' }
+        ]
+      },
+      {
+        week: 11, phase: 3, algoTarget: 7,
+        title: '高并发核心 —— epoll 与 Reactor 模型',
+        tasks: [
+          { id: 'w11_t1', tag: '网络', text: '阻塞 I/O vs 非阻塞 I/O（fcntl 设置 O_NONBLOCK）' },
+          { id: 'w11_t2', tag: '网络', text: 'select / poll / epoll 原理、红黑树+就绪链表底层结构及性能对比' },
+          { id: 'w11_t3', tag: '网络', text: 'epoll 水平触发（LT）与边缘触发（ET）区别及 ET 正确读写姿势' },
+          { id: 'w11_t4', tag: '网络', text: '理解单 Reactor 多线程模型（主线程 epoll 接 I/O，耗时任务交线程池）' },
+          { id: 'w11_t5', tag: '算法', text: '完成 6–7 道图与 BFS/DFS 题（岛屿数量、腐烂橘子、拓扑排序、最短路）' },
+          { id: 'w11_acc', tag: '硬验收', acceptance: true, text: '将第 10 周 TCP Server 改为非阻塞 epoll 版本，稳定维护 500+ 并发连接' }
+        ]
+      },
+      {
+        week: 12, phase: 3, algoTarget: 8,
+        title: '阶段实战 3（并发任务分发服务器）+ 首次机考模拟',
+        tasks: [
+          { id: 'w12_t1', tag: '实战项目', text: '整合 epoll + 二进制协议拆包 + 线程池 + 异步日志器，完成并发任务分发服务器' },
+          { id: 'w12_t2', tag: '实战项目', text: '加入车联网弱网场景特色：客户端心跳检测与超时踢出机制' },
+          { id: 'w12_t3', tag: '算法', text: '重做 15 道标红错题 + 完成 1 次 2.5 小时 3 题华为风格机考模拟（累计 75–85 题）' },
+          { id: 'w12_t4', tag: '职场支线', text: '核对 70% 底座 + 复看 5 份校招 JD + 规划研二“车边算力原型”升级' },
+          { id: 'w12_acc', tag: '硬验收', acceptance: true, text: '压测 1000 并发 QPS/P99 时延 + Valgrind 0 泄漏 + 带架构图的 README.md' }
+        ]
+      }
+    ];
+
+    const ALL_TASKS = PLAN.flatMap(w => w.tasks.map(t => ({ ...t, week: w.week, phase: w.phase })));
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function parseISO(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function addDays(isoStr, days) {
+      const d = parseISO(isoStr);
+      d.setDate(d.getDate() + days);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function diffDays(aIso, bIso) {
+      return Math.floor((parseISO(bIso) - parseISO(aIso)) / 86400000);
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function defaultState() {
+      return {
+        version: 1,
+        startDate: todayISO(),
+        theme: 'light',
+        selectedWeek: 1,
+        tasks: {},
+        logs: {},
+        reviews: {},
+        updatedAt: null
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function loadSyncCfg() {
+      try {
+        return JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveSyncCfg() {
+      localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg));
+    }
+
+    let state = loadState();
+    let syncCfg = loadSyncCfg(); // { token, gistId, lastSyncAt }
+    let currentMode = 'normal';
+    let activeTab = 'today';
+    let pushTimer = null;
+    let isSyncing = false;
+
+    function saveState(opts = {}) {
+      const { silent = false, skipCloud = false } = opts;
+      state.updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!silent) renderAll();
+      if (!skipCloud && syncCfg.token) scheduleCloudPush();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function getCurrentPlanWeek() {
+      const delta = diffDays(state.startDate, todayISO());
+      if (delta < 0) return 1;
+      return Math.min(12, Math.floor(delta / 7) + 1);
+    }
+
+    function getWeekOfDate(iso) {
+      const delta = diffDays(state.startDate, iso);
+      if (delta < 0) return 1;
+      return Math.min(12, Math.floor(delta / 7) + 1);
+    }
+
+    function getWeekStats(weekNum) {
+      const w = PLAN[weekNum - 1];
+      const total = w.tasks.length;
+      const done = w.tasks.filter(t => !!state.tasks[t.id]).length;
+      const accTask = w.tasks.find(t => t.acceptance);
+      const accDone = accTask ? !!state.tasks[accTask.id] : false;
+      const startIso = addDays(state.startDate, (weekNum - 1) * 7);
+      const endIso = addDays(state.startDate, weekNum * 7 - 1);
+      let minutes = 0, algo = 0, days = 0, fallbackDays = 0;
+      for (let i = 0; i < 7; i++) {
+        const log = state.logs[addDays(startIso, i)];
+        if (log) {
+          minutes += Number(log.minutes || 0);
+          algo += Number(log.algo || 0);
+          if (log.mode === 'normal' || log.mode === 'fallback') days++;
+          if (log.mode === 'fallback') fallbackDays++;
+        }
+      }
+      return { total, done, pct: total ? Math.round((done / total) * 100) : 0, accDone, minutes, algo, days, fallbackDays, startIso, endIso };
+    }
+
+    function computeStreak() {
+      const today = todayISO();
+      const isCounted = (log) => log && (log.mode === 'normal' || log.mode === 'fallback');
+      let cursor = isCounted(state.logs[today]) ? today : addDays(today, -1);
+      let streak = 0;
+      while (streak < 365 && isCounted(state.logs[cursor])) {
+        streak++;
+        cursor = addDays(cursor, -1);
+      }
+      return streak;
+    }
+
+    /* ================= GitHub Private Gist Sync ================= */
+    function setSyncPill(kind, text) {
+      const pill = document.getElementById('btnSyncPill');
+      pill.className = `sync-pill ${kind}`;
+      pill.textContent = text;
+      const detail = document.getElementById('syncDetailStatus');
+      if (detail) detail.textContent = text;
+    }
+
+    function formatShortTime(iso) {
+      if (!iso) return '尚未同步';
+      const d = new Date(iso);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function refreshSyncUI() {
+      const tokenEl = document.getElementById('syncTokenInput');
+      const gistEl = document.getElementById('syncGistIdInput');
+      const lastEl = document.getElementById('syncLastTime');
+      if (tokenEl) tokenEl.value = syncCfg.token || '';
+      if (gistEl) gistEl.value = syncCfg.gistId || '';
+      if (lastEl) lastEl.textContent = syncCfg.lastSyncAt ? `上次同步：${new Date(syncCfg.lastSyncAt).toLocaleString()}` : '尚未云端同步';
+
+      if (!syncCfg.token) {
+        setSyncPill('', '☁️ 开启云同步');
+      } else if (isSyncing) {
+        setSyncPill('syncing', '🔄 同步中...');
+      } else if (syncCfg.lastSyncAt) {
+        setSyncPill('ok', `☁️ 已同步 ${formatShortTime(syncCfg.lastSyncAt)}`);
+      } else {
+        setSyncPill('syncing', '☁️ 待同步');
+      }
+    }
+
+    async function ghFetch(url, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        cache: 'no-store',
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${syncCfg.token}`,
+          ...(options.body ? { 'Content-Type': 'application/json' } : {})
+        }
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(`HTTP ${res.status} ${errText.slice(0, 120)}`);
+      }
+      return res.json();
+    }
+
+    async function ensureGistId() {
+      if (syncCfg.gistId) return syncCfg.gistId;
+      // Auto-discover existing private gist with GIST_FILENAME
+      const list = await ghFetch(`https://api.github.com/gists?per_page=100&t=${Date.now()}`);
+      const found = Array.isArray(list) ? list.find(g => g.files && g.files[GIST_FILENAME]) : null;
+      if (found) {
+        syncCfg.gistId = found.id;
+        saveSyncCfg();
+        return found.id;
+      }
+      // Create a new private (secret) gist
+      const created = await ghFetch('https://api.github.com/gists', {
+        method: 'POST',
+        body: JSON.stringify({
+          description: GIST_DESC,
+          public: false,
+          files: {
+            [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) }
+          }
+        })
+      });
+      syncCfg.gistId = created.id;
+      saveSyncCfg();
+      return created.id;
+    }
+
+    async function pushToGist() {
+      const gistId = await ensureGistId();
+      await ghFetch(`https://api.github.com/gists/${gistId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          description: GIST_DESC,
+          files: {
+            [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) }
+          }
+        })
+      });
+      syncCfg.lastSyncAt = new Date().toISOString();
+      saveSyncCfg();
+    }
+
+    async function pullFromGist() {
+      const gistId = await ensureGistId();
+      const gist = await ghFetch(`https://api.github.com/gists/${gistId}?t=${Date.now()}`);
+      const file = gist.files && gist.files[GIST_FILENAME];
+      if (!file || !file.content) return null;
+      return JSON.parse(file.content);
+    }
+
+    async function syncCloud(mode = 'auto', quiet = false) {
+      if (!syncCfg.token) {
+        if (!quiet) showToast('请先填入 GitHub Token');
+        return;
+      }
+      if (isSyncing) return;
+      isSyncing = true;
+      refreshSyncUI();
+      try {
+        if (mode === 'push') {
+          await pushToGist();
+          if (!quiet) showToast('☁️ 已推送进度到云端');
+        } else if (mode === 'pull') {
+          const remote = await pullFromGist();
+          if (remote && typeof remote === 'object') {
+            state = { ...defaultState(), ...remote };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            syncCfg.lastSyncAt = new Date().toISOString();
+            saveSyncCfg();
+            renderAll();
+            loadLogIntoForm(document.getElementById('logDate').value || todayISO());
+            if (!quiet) showToast('☁️ 已从云端拉取最新进度');
+          }
+        } else {
+          // Smart timestamp comparison
+          const remote = await pullFromGist();
+          const remoteTs = remote && remote.updatedAt ? Date.parse(remote.updatedAt) : 0;
+          const localTs = state.updatedAt ? Date.parse(state.updatedAt) : 0;
+
+          if (remote && remoteTs > localTs) {
+            state = { ...defaultState(), ...remote };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            syncCfg.lastSyncAt = new Date().toISOString();
+            saveSyncCfg();
+            renderAll();
+            loadLogIntoForm(document.getElementById('logDate').value || todayISO());
+            if (!quiet) showToast('☁️ 已自动同步云端最新进度');
+          } else if (localTs > remoteTs || !remote) {
+            await pushToGist();
+            if (!quiet) showToast('☁️ 已同步本地进度到云端');
+          } else {
+            syncCfg.lastSyncAt = new Date().toISOString();
+            saveSyncCfg();
+            if (!quiet) showToast('☁️ 云端与本机已是最新');
+          }
+        }
+      } catch (err) {
+        console.error('Gist sync error:', err);
+        setSyncPill('error', '⚠️ 同步失败（已存本地）');
+        if (!quiet) showToast(`同步失败：${err.message.includes('401') ? 'Token 无效或已过期' : '网络不可达，进度已保存在本地'}`);
+      } finally {
+        isSyncing = false;
+        if (!document.getElementById('btnSyncPill').classList.contains('error')) {
+          refreshSyncUI();
+        }
+      }
+    }
+
+    function scheduleCloudPush() {
+      clearTimeout(pushTimer);
+      setSyncPill('syncing', '🔄 待同步...');
+      pushTimer = setTimeout(() => syncCloud('push', true), 1500);
+    }
+
+    /* ================= Rendering ================= */
+    function renderKPIs() {
+      const curWeek = getCurrentPlanWeek();
+      const totalTasks = ALL_TASKS.length;
+      const doneTasks = ALL_TASKS.filter(t => !!state.tasks[t.id]).length;
+      const overallPct = Math.round((doneTasks / totalTasks) * 100);
+      const acceptDone = PLAN.filter(w => {
+        const acc = w.tasks.find(t => t.acceptance);
+        return acc && state.tasks[acc.id];
+      }).length;
+
+      document.getElementById('kpiTaskRatio').textContent = `${doneTasks}/${totalTasks}`;
+      document.getElementById('kpiOverallPct').textContent = `${overallPct}%`;
+      document.getElementById('kpiOverallBar').style.width = `${overallPct}%`;
+      document.getElementById('kpiAcceptSummary').textContent = `验收 ${acceptDone}/12`;
+
+      const deltaDays = Math.max(0, Math.min(84, diffDays(state.startDate, todayISO()) + 1));
+      const expectedPct = Math.round((deltaDays / 84) * 100);
+      const diff = overallPct - expectedPct;
+      const paceBadge = document.getElementById('paceBadge');
+      if (doneTasks === 0 && deltaDays <= 1) {
+        paceBadge.className = 'badge badge-primary';
+        paceBadge.textContent = `W${curWeek} · 起步`;
+      } else if (diff >= 5) {
+        paceBadge.className = 'badge badge-success';
+        paceBadge.textContent = `W${curWeek} · 超前 +${diff}%`;
+      } else if (diff >= -10) {
+        paceBadge.className = 'badge badge-primary';
+        paceBadge.textContent = `W${curWeek} · 节奏稳`;
+      } else {
+        paceBadge.className = 'badge badge-warn';
+        paceBadge.textContent = `W${curWeek} · 略滞后`;
+      }
+
+      const allLogs = Object.values(state.logs);
+      const totalAlgo = allLogs.reduce((s, l) => s + Number(l.algo || 0), 0);
+      const totalMinutes = allLogs.reduce((s, l) => s + Number(l.minutes || 0), 0);
+      const fallbackDays = allLogs.filter(l => l.mode === 'fallback').length;
+      const curStats = getWeekStats(curWeek);
+
+      document.getElementById('kpiAlgoTotal').textContent = totalAlgo;
+      document.getElementById('kpiAlgoBar').style.width = `${Math.min(100, Math.round((totalAlgo / 80) * 100))}%`;
+      document.getElementById('kpiAlgoWeek').textContent = `W${curWeek} 已刷 ${curStats.algo}/${PLAN[curWeek - 1].algoTarget}`;
+
+      document.getElementById('kpiWeekTag').textContent = `第 ${curWeek} 周`;
+      document.getElementById('kpiWeekHours').textContent = (curStats.minutes / 60).toFixed(1);
+      document.getElementById('kpiWeekHoursBar').style.width = `${Math.min(100, Math.round((curStats.minutes / 720) * 100))}%`;
+      document.getElementById('kpiTotalHours').textContent = `总计 ${(totalMinutes / 60).toFixed(1)}h`;
+      document.getElementById('kpiFallbackCount').textContent = `保底 ${fallbackDays}天`;
+
+      const streak = computeStreak();
+      document.getElementById('kpiStreak').textContent = streak;
+      document.getElementById('kpiStreakBar').style.width = `${Math.min(100, Math.round((streak / 21) * 100))}%`;
+      const tLog = state.logs[todayISO()];
+      const todayEl = document.getElementById('kpiTodayStatus');
+      if (!tLog) {
+        todayEl.textContent = '今日未打卡';
+        todayEl.style.color = 'var(--warn)';
+      } else if (tLog.mode === 'normal') {
+        todayEl.textContent = `今日 ${tLog.minutes}m`;
+        todayEl.style.color = 'var(--success)';
+      } else if (tLog.mode === 'fallback') {
+        todayEl.textContent = `保底 ${tLog.minutes}m`;
+        todayEl.style.color = 'var(--warn)';
+      } else {
+        todayEl.textContent = '休息日';
+        todayEl.style.color = 'var(--text-soft)';
+      }
+    }
+
+    function renderTaskItemHtml(t) {
+      const checked = !!state.tasks[t.id];
+      let tagClass = 'task-tag';
+      if (t.acceptance) tagClass += ' tag-accept';
+      else if (t.tag === '实战项目') tagClass += ' tag-proj';
+      else if (t.tag === '算法') tagClass += ' tag-algo';
+      else if (t.tag === '职场支线') tagClass += ' tag-career';
+      return `
+        <label class="task-item ${checked ? 'checked' : ''} ${t.acceptance ? 'acceptance' : ''}">
+          <input type="checkbox" data-task-id="${t.id}" ${checked ? 'checked' : ''} />
+          <div class="task-body">
+            <div class="task-top">
+              <span class="${tagClass}">${t.tag}</span>
+              <span class="task-text">${escapeHtml(t.text)}</span>
+            </div>
+          </div>
+        </label>
+      `;
+    }
+
+    function bindTaskCheckboxes(container) {
+      container.querySelectorAll('input[type="checkbox"][data-task-id]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          state.tasks[cb.dataset.taskId] = cb.checked;
+          saveState();
+        });
+      });
+    }
+
+    function renderMobileFocus() {
+      const curWeek = getCurrentPlanWeek();
+      const w = PLAN[curWeek - 1];
+      const remaining = w.tasks.filter(t => !state.tasks[t.id]);
+      document.getElementById('mobileFocusTitle').textContent = `📌 W${curWeek} 剩余待办（${remaining.length}/${w.tasks.length}）`;
+      const list = document.getElementById('mobileFocusList');
+      if (remaining.length === 0) {
+        list.innerHTML = `<div style="padding:12px;text-align:center;font-size:13px;color:var(--success);background:var(--success-soft);border-radius:10px;">🎉 第 ${curWeek} 周全部任务已完成！点右下角「12周」预览下周任务。</div>`;
+        return;
+      }
+      list.innerHTML = remaining.map(renderTaskItemHtml).join('');
+      bindTaskCheckboxes(list);
+    }
+
+    function renderHeatmap() {
+      const grid = document.getElementById('heatmapGrid');
+      grid.innerHTML = '';
+      const today = todayISO();
+
+      for (let w = 0; w < 12; w++) {
+        const col = document.createElement('div');
+        col.className = 'heat-col';
+        const lbl = document.createElement('div');
+        lbl.className = 'heat-col-label';
+        lbl.textContent = `W${w + 1}`;
+        col.appendChild(lbl);
+
+        for (let d = 0; d < 7; d++) {
+          const iso = addDays(state.startDate, w * 7 + d);
+          const log = state.logs[iso];
+          const cell = document.createElement('div');
+          cell.className = 'heat-cell';
+          if (iso === today) cell.classList.add('today');
+          let tip = `${iso}（W${w + 1}）：未打卡`;
+          if (log) {
+            if (log.mode === 'fallback') {
+              cell.classList.add('lvl-fallback');
+              tip = `${iso}（保底）：${log.minutes}m · ${log.algo}题`;
+            } else if (log.mode === 'rest') {
+              cell.classList.add('lvl-rest');
+              tip = `${iso}（休息日）`;
+            } else {
+              const m = Number(log.minutes || 0);
+              cell.classList.add(m >= 120 ? 'lvl-3' : m >= 60 ? 'lvl-2' : 'lvl-1');
+              tip = `${iso}（正常）：${log.minutes}m · ${log.algo}题`;
+            }
+          }
+          cell.title = tip;
+          cell.addEventListener('click', () => {
+            document.getElementById('logDate').value = iso;
+            loadLogIntoForm(iso);
+            switchTab('today');
+            showToast(`已切换到 ${iso}，可直接补录`);
+          });
+          col.appendChild(cell);
+        }
+        grid.appendChild(col);
+      }
+
+      const recentWrap = document.getElementById('recentLogs');
+      const entries = Object.entries(state.logs).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 8);
+      if (entries.length === 0) {
+        recentWrap.innerHTML = `<div style="font-size:12px;color:var(--text-soft);text-align:center;padding:8px;">还没有打卡记录，去「今日」完成第一笔 30 秒微打卡 🟩</div>`;
+        return;
+      }
+      recentWrap.innerHTML = entries.map(([date, log]) => {
+        const badge = log.mode === 'normal' ? '<span class="badge badge-success">正常</span>'
+          : log.mode === 'fallback' ? '<span class="badge badge-warn">保底</span>'
+            : '<span class="badge badge-neutral">休息</span>';
+        return `
+          <div class="log-item" data-date="${date}">
+            <div>
+              <div class="log-meta">${date} · ${log.minutes || 0}m · ${log.algo || 0} 题</div>
+              ${log.note ? `<div class="log-note">${escapeHtml(log.note)}</div>` : ''}
+            </div>
+            ${badge}
+          </div>
+        `;
+      }).join('');
+      recentWrap.querySelectorAll('.log-item').forEach(el => {
+        el.addEventListener('click', () => {
+          document.getElementById('logDate').value = el.dataset.date;
+          loadLogIntoForm(el.dataset.date);
+          switchTab('today');
+        });
+      });
+    }
+
+    function renderPhases() {
+      document.getElementById('phaseList').innerHTML = PHASES.map(p => {
+        const tasks = ALL_TASKS.filter(t => t.phase === p.id);
+        const done = tasks.filter(t => !!state.tasks[t.id]).length;
+        const pct = Math.round((done / tasks.length) * 100);
+        return `
+          <div class="phase-item">
+            <div class="phase-top">
+              <span>${p.name}</span>
+              <span class="badge ${pct === 100 ? 'badge-success' : 'badge-neutral'}">${pct}% (${done}/${tasks.length})</span>
+            </div>
+            <div class="phase-sub">${p.desc}</div>
+            <div class="phase-sub" style="color:var(--primary);font-weight:600;">🎯 ${p.project}</div>
+            <div class="progress-track" style="margin-top:6px;"><div class="progress-fill ${pct === 100 ? 'success' : ''}" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderWeekTabs() {
+      const wrap = document.getElementById('weekTabs');
+      const curWeek = getCurrentPlanWeek();
+      wrap.innerHTML = PLAN.map(w => {
+        const st = getWeekStats(w.week);
+        return `
+          <div class="week-tab ${state.selectedWeek === w.week ? 'active' : ''} ${st.pct === 100 ? 'done' : ''}" data-week="${w.week}">
+            ${w.week === curWeek ? '<span class="week-tab-tag">本周</span>' : ''}
+            <span class="week-tab-num">W${w.week}</span>
+            <span class="week-tab-pct">${st.pct === 100 ? '✓' : `${st.done}/${st.total}`}</span>
+          </div>
+        `;
+      }).join('');
+      wrap.querySelectorAll('.week-tab').forEach(el => {
+        el.addEventListener('click', () => {
+          state.selectedWeek = Number(el.dataset.week);
+          saveState({ skipCloud: true });
+        });
+      });
+    }
+
+    function renderSelectedWeek() {
+      const wk = Math.max(1, Math.min(12, Number(state.selectedWeek) || 1));
+      const w = PLAN[wk - 1];
+      const st = getWeekStats(wk);
+      const phaseObj = PHASES.find(p => p.id === w.phase);
+
+      document.getElementById('weekTitle').textContent = `W${wk}：${w.title}`;
+      document.getElementById('weekMeta').textContent = `${phaseObj.name} · ${st.startIso} ~ ${st.endIso} · ${(st.minutes / 60).toFixed(1)}h · ${st.algo}/${w.algoTarget}题`;
+      document.getElementById('weekProgressBadge').textContent = `${st.done}/${st.total} (${st.pct}%)`;
+
+      const accBadge = document.getElementById('weekAcceptBadge');
+      accBadge.className = st.accDone ? 'badge badge-success' : 'badge badge-warn';
+      accBadge.textContent = st.accDone ? '✓ 验收通过' : '⏳ 验收待完成';
+
+      const list = document.getElementById('taskList');
+      list.innerHTML = w.tasks.map(renderTaskItemHtml).join('');
+      bindTaskCheckboxes(list);
+
+      document.getElementById('reviewWeekNum').textContent = wk;
+      const rev = state.reviews[wk] || { score: 0, wins: '', blockers: '', nextMode: 'normal', nextFocus: '' };
+      document.getElementById('revWins').value = rev.wins || '';
+      document.getElementById('revBlockers').value = rev.blockers || '';
+      document.getElementById('revNextMode').value = rev.nextMode || 'normal';
+      document.getElementById('revNextFocus').value = rev.nextFocus || '';
+      document.querySelectorAll('#reviewStars .star-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.score) <= (rev.score || 0));
+      });
+    }
+
+    function setModeUI(mode) {
+      currentMode = mode;
+      document.getElementById('pillNormal').className = `mode-pill ${mode === 'normal' ? 'active-normal' : ''}`;
+      document.getElementById('pillFallback').className = `mode-pill ${mode === 'fallback' ? 'active-fallback' : ''}`;
+      document.getElementById('pillRest').className = `mode-pill ${mode === 'rest' ? 'active-rest' : ''}`;
+    }
+
+    function loadLogIntoForm(iso) {
+      const log = state.logs[iso];
+      document.getElementById('checkinWeekHint').textContent = `W${getWeekOfDate(iso)}`;
+      if (log) {
+        setModeUI(log.mode || 'normal');
+        document.getElementById('logMinutes').value = log.minutes ?? 90;
+        document.getElementById('logAlgo').value = log.algo ?? 1;
+        document.getElementById('logNote').value = log.note || '';
+      } else {
+        setModeUI('normal');
+        document.getElementById('logMinutes').value = 90;
+        document.getElementById('logAlgo').value = 1;
+        document.getElementById('logNote').value = '';
+      }
+    }
+
+    function buildWeeklyMarkdown(weekNum) {
+      const w = PLAN[weekNum - 1];
+      const st = getWeekStats(weekNum);
+      const rev = state.reviews[weekNum] || {};
+      const totalAlgo = Object.values(state.logs).reduce((s, l) => s + Number(l.algo || 0), 0);
+      const doneList = w.tasks.filter(t => state.tasks[t.id]).map(t => `- [x] [${t.tag}] ${t.text}`);
+      const todoList = w.tasks.filter(t => !state.tasks[t.id]).map(t => `- [ ] [${t.tag}] ${t.text}`);
+      const modeMap = { normal: '正常推进', fallback: '保底顺延', sprint: '冲刺实战' };
+      return [
+        `## 第 ${weekNum} 周复盘：${w.title}（${st.startIso} ~ ${st.endIso}）`,
+        `- **核心数据**：投入 **${(st.minutes / 60).toFixed(1)} 小时** ｜ 打卡 **${st.days} 天**（保底 ${st.fallbackDays} 天）｜ 本周刷题 **${st.algo}/${w.algoTarget} 题**（累计 **${totalAlgo} 题**）`,
+        `- **任务与验收**：完成 **${st.done}/${st.total}**（${st.pct}%）｜ 硬验收：**${st.accDone ? '已通过' : '未通过'}** ｜ 自评：**${rev.score ? rev.score + '/5' : '未评分'}**`,
+        `- **本周亮点**：${rev.wins || '（待补充）'}`,
+        `- **最大卡点**：${rev.blockers || '（待补充）'}`,
+        `- **下周安排**：${modeMap[rev.nextMode || 'normal']} ｜ 头号目标：${rev.nextFocus || '（待补充）'}`,
+        '',
+        ...doneList,
+        ...todoList,
+        ''
+      ].join('\n');
+    }
+
+    function copyWeeklyReport() {
+      const text = buildWeeklyMarkdown(state.selectedWeek);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`已复制 W${state.selectedWeek} Markdown 复盘`)).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(`已复制 W${state.selectedWeek} Markdown 复盘`);
+    }
+
+    /* ================= Settings Panel Mounting (Mobile Tab vs Desktop Modal) ================= */
+    const settingsNode = document.getElementById('settingsTemplate').content.firstElementChild.cloneNode(true);
+
+    function mountSettingsPanel() {
+      const isMobile = window.innerWidth <= 820;
+      const mobileHost = document.getElementById('mobileSyncHost');
+      const modalBody = document.getElementById('syncModalBody');
+      if (isMobile) {
+        if (!mobileHost.contains(settingsNode)) {
+          const wrap = document.createElement('div');
+          wrap.className = 'card';
+          wrap.appendChild(settingsNode);
+          mobileHost.innerHTML = '';
+          mobileHost.appendChild(wrap);
+        }
+        document.getElementById('syncModal').classList.remove('open');
+      } else {
+        if (!modalBody.contains(settingsNode)) {
+          modalBody.innerHTML = '';
+          modalBody.appendChild(settingsNode);
+        }
+      }
+      refreshSyncUI();
+      const sd = document.getElementById('startDateInput');
+      if (sd) sd.value = state.startDate;
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-section').forEach(sec => {
+        sec.classList.toggle('active', sec.dataset.tab === tabName);
+      });
+      document.querySelectorAll('#bottomNav .nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      if (tabName === 'sync') refreshSyncUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', isDark ? '#0b1120' : '#2563eb');
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderKPIs();
+      renderMobileFocus();
+      renderHeatmap();
+      renderPhases();
+      renderWeekTabs();
+      renderSelectedWeek();
+      refreshSyncUI();
+      const sd = document.getElementById('startDateInput');
+      if (sd) sd.value = state.startDate;
+    }
+
+    function bindEvents() {
+      // Mount settings once before binding its inner buttons
+      mountSettingsPanel();
+      window.addEventListener('resize', mountSettingsPanel);
+
+      // Mobile bottom nav
+      document.querySelectorAll('#bottomNav .nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('btnJumpAllPlan').addEventListener('click', () => switchTab('plan'));
+
+      // Topbar sync pill
+      document.getElementById('btnSyncPill').addEventListener('click', () => {
+        if (window.innerWidth <= 820) {
+          switchTab('sync');
+        } else {
+          document.getElementById('syncModal').classList.add('open');
+          refreshSyncUI();
+        }
+      });
+      document.getElementById('btnCloseModal').addEventListener('click', () => {
+        document.getElementById('syncModal').classList.remove('open');
+      });
+      document.getElementById('syncModal').addEventListener('click', (e) => {
+        if (e.target.id === 'syncModal') e.target.classList.remove('open');
+      });
+
+      // Check-in events
+      document.getElementById('logDate').addEventListener('change', (e) => {
+        if (e.target.value) loadLogIntoForm(e.target.value);
+      });
+      document.getElementById('btnToday').addEventListener('click', () => {
+        const t = todayISO();
+        document.getElementById('logDate').value = t;
+        loadLogIntoForm(t);
+      });
+      document.querySelectorAll('.mode-pill').forEach(p => {
+        p.addEventListener('click', () => {
+          const m = p.dataset.mode;
+          setModeUI(m);
+          if (m === 'fallback') {
+            document.getElementById('logMinutes').value = 25;
+            document.getElementById('logAlgo').value = 0;
+          } else if (m === 'rest') {
+            document.getElementById('logMinutes').value = 0;
+            document.getElementById('logAlgo').value = 0;
+          } else if (Number(document.getElementById('logMinutes').value) < 30) {
+            document.getElementById('logMinutes').value = 90;
+            document.getElementById('logAlgo').value = 1;
+          }
+        });
+      });
+      document.querySelectorAll('.chip[data-min]').forEach(c => {
+        c.addEventListener('click', () => { document.getElementById('logMinutes').value = c.dataset.min; });
+      });
+      document.querySelectorAll('.chip[data-algo]').forEach(c => {
+        c.addEventListener('click', () => { document.getElementById('logAlgo').value = c.dataset.algo; });
+      });
+      document.getElementById('btnSaveLog').addEventListener('click', () => {
+        const date = document.getElementById('logDate').value || todayISO();
+        const minutes = Math.max(0, Number(document.getElementById('logMinutes').value || 0));
+        const algo = Math.max(0, Number(document.getElementById('logAlgo').value || 0));
+        const note = document.getElementById('logNote').value.trim();
+        state.logs[date] = { mode: currentMode, minutes, algo, note };
+        saveState();
+        showToast(syncCfg.token ? `✓ ${date} 已保存，正在同步云端` : `✓ ${date} 打卡已保存`);
+      });
+
+      document.getElementById('btnQuickAlgo').addEventListener('click', () => {
+        const today = todayISO();
+        const prev = state.logs[today] || { mode: 'normal', minutes: 45, algo: 0, note: '' };
+        prev.algo = Number(prev.algo || 0) + 1;
+        if (prev.mode === 'rest') prev.mode = 'normal';
+        state.logs[today] = prev;
+        saveState();
+        if (document.getElementById('logDate').value === today) loadLogIntoForm(today);
+        showToast(`今日刷题 +1（今天共 ${prev.algo} 题）`);
+      });
+
+      document.getElementById('btnGoCurrentWeek').addEventListener('click', () => {
+        state.selectedWeek = getCurrentPlanWeek();
+        saveState({ skipCloud: true });
+      });
+
+      // Review auto-save
+      const saveReviewFields = () => {
+        const w = state.selectedWeek;
+        const prev = state.reviews[w] || { score: 0 };
+        state.reviews[w] = {
+          ...prev,
+          wins: document.getElementById('revWins').value,
+          blockers: document.getElementById('revBlockers').value,
+          nextMode: document.getElementById('revNextMode').value,
+          nextFocus: document.getElementById('revNextFocus').value
+        };
+        saveState({ silent: true });
+      };
+      ['revWins', 'revBlockers', 'revNextMode', 'revNextFocus'].forEach(id => {
+        document.getElementById(id).addEventListener('input', saveReviewFields);
+        document.getElementById(id).addEventListener('change', saveReviewFields);
+      });
+      document.querySelectorAll('#reviewStars .star-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const w = state.selectedWeek;
+          state.reviews[w] = { ...(state.reviews[w] || {}), score: Number(btn.dataset.score) };
+          saveState();
+        });
+      });
+
+      // Copy & Theme shortcuts
+      document.getElementById('btnCopyTop').addEventListener('click', copyWeeklyReport);
+      document.getElementById('btnCopyThisWeek').addEventListener('click', copyWeeklyReport);
+      document.getElementById('btnCopyReportSettings').addEventListener('click', copyWeeklyReport);
+
+      const toggleTheme = () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState({ skipCloud: true });
+      };
+      document.getElementById('btnThemeTop').addEventListener('click', toggleTheme);
+      document.getElementById('btnThemeSettings').addEventListener('click', toggleTheme);
+
+      // Sync & Settings actions
+      document.getElementById('btnConnectSync').addEventListener('click', async () => {
+        const token = document.getElementById('syncTokenInput').value.trim();
+        const gistId = document.getElementById('syncGistIdInput').value.trim();
+        if (!token) {
+          showToast('请先粘贴 GitHub Token');
+          return;
+        }
+        syncCfg.token = token;
+        syncCfg.gistId = gistId || '';
+        saveSyncCfg();
+        await syncCloud('auto', false);
+        refreshSyncUI();
+      });
+
+      document.getElementById('btnPullCloud').addEventListener('click', () => syncCloud('pull', false));
+      document.getElementById('btnPushCloud').addEventListener('click', () => syncCloud('push', false));
+
+      document.getElementById('btnDisconnectSync').addEventListener('click', () => {
+        if (!confirm('确定断开本机云同步配置？（不会删除云端 Gist 或本地进度）')) return;
+        syncCfg = {};
+        localStorage.removeItem(SYNC_CFG_KEY);
+        refreshSyncUI();
+        showToast('已断开本机云同步');
+      });
+
+      document.getElementById('startDateInput').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        state.startDate = e.target.value;
+        saveState();
+        showToast('计划起始日已更新');
+      });
+
+      document.getElementById('btnExport').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'progress-data.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已导出 progress-data.json');
+      });
+
+      document.getElementById('btnImport').addEventListener('click', () => document.getElementById('fileInput').click());
+      document.getElementById('fileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
+            state = { ...defaultState(), ...parsed };
+            saveState();
+            loadLogIntoForm(document.getElementById('logDate').value || todayISO());
+            showToast('✓ 已导入进度数据');
+          } catch {
+            showToast('导入失败：JSON 格式无效');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        if (!confirm('确定清空本地所有打卡与任务记录？')) return;
+        state = defaultState();
+        saveState({ skipCloud: true });
+        document.getElementById('logDate').value = todayISO();
+        loadLogIntoForm(todayISO());
+        showToast('本地数据已重置');
+      });
+
+      // Auto-pull when returning to the app on phone/desktop
+      let lastFocusSync = Date.now();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && syncCfg.token && Date.now() - lastFocusSync > 30000) {
+          lastFocusSync = Date.now();
+          syncCloud('auto', true);
+        }
+      });
+    }
+
+    // Init
+    bindEvents();
+    document.getElementById('logDate').value = todayISO();
+    loadLogIntoForm(todayISO());
+    renderAll();
+    if (syncCfg.token) {
+      syncCloud('auto', true);
+    }
+  </script>
+</body>
+</html>
